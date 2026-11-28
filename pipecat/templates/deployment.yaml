@@ -109,11 +109,38 @@ spec:
                   key: ha-token
                   optional: {{ not (empty $p.existingSecret) }}
             {{- end }}
-            # --- Models and voice
+            # --- LLM and voice
             - name: ANTHROPIC_MODEL
               value: {{ $p.anthropic.model | quote }}
+            - name: TTS_PROVIDER
+              value: {{ $p.tts.provider | quote }}
             - name: GEMINI_TTS_VOICE
-              value: {{ $p.google.ttsVoice | quote }}
+              value: {{ $p.tts.geminiVoice | quote }}
+            {{- if eq $p.tts.provider "phonon" }}
+            - name: PHONON_MODEL
+              value: {{ $p.tts.phonon.model | quote }}
+            - name: PHONON_VOICE
+              value: {{ $p.tts.phonon.voice | quote }}
+            - name: PHONON_QUANT
+              value: {{ $p.tts.phonon.quant | quote }}
+            - name: PHONON_THREADS
+              value: {{ $p.tts.phonon.threads | quote }}
+            {{- if $p.tts.phonon.offline }}
+            - name: HF_HUB_OFFLINE
+              value: "1"
+            {{- end }}
+            {{- end }}
+            # --- Hugging Face cache on the persistent volume (Phonon model, voices)
+            - name: HF_HOME
+              value: /data/huggingface
+            {{- if or $p.huggingface.token $p.existingSecret }}
+            - name: HF_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secretName }}
+                  key: hf-token
+                  optional: true
+            {{- end }}
             # --- Web search location
             {{- with $p.webSearch.city }}
             - name: WEB_SEARCH_CITY

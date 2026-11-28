@@ -79,6 +79,9 @@ Validate the values and fail early with a clear message
 {{- $_ := required "pipecat.homeAssistant.token is required when pipecat.homeAssistant.mcpUrl is set (or set pipecat.existingSecret)" .Values.pipecat.homeAssistant.token }}
 {{- end }}
 {{- end }}
+{{- if not (has .Values.pipecat.tts.provider (list "phonon" "gemini")) }}
+{{- fail (printf "pipecat.tts.provider must be phonon or gemini (got %q)" .Values.pipecat.tts.provider) }}
+{{- end }}
 {{- if and .Values.runner.esp32 (not .Values.hostNetwork) }}
 {{- fail "runner.esp32 requires hostNetwork: true (the ESP32 SDP munging keeps only the node IP)" }}
 {{- end }}

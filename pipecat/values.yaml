@@ -25,16 +25,36 @@ pipecat:
     model: claude-haiku-5-5
 
   google:
-    # -- Gemini API key from AI Studio, for speech-to-text and text-to-speech (required unless existingSecret is set)
+    # -- Gemini API key from AI Studio, for speech-to-text and Gemini text-to-speech (required unless existingSecret is set)
     apiKey: ""
-    # -- Gemini TTS voice (Kore, Puck, Charon, Aoede...)
-    ttsVoice: Kore
 
   homeAssistant:
     # -- URL of the "Model Context Protocol Server" integration (e.g. https://homeassistant.example.com/api/mcp).
     # Empty disables the Home Assistant tools.
     mcpUrl: ""
     # -- Long-lived access token (required when mcpUrl is set, unless existingSecret is set)
+    token: ""
+
+  # -- Text-to-speech
+  tts:
+    # -- phonon (local Gradium Phonon model, CPU, streaming) or gemini (cloud, daily quota)
+    provider: gemini
+    phonon:
+      # -- Phonon checkpoint. phonon-40m-fr is CC BY-NC 4.0 (non-commercial) and gated on Hugging Face
+      model: hf://gradium/phonon-40m-fr
+      # -- French voices: Tiphaine, Noémie, Coralie, Maëlys, Augustin, Arnaud, Jules...
+      voice: Tiphaine
+      quant: q8
+      threads: 4
+      # -- Read the model only from the Hugging Face cache on the volume (/data/huggingface), with no
+      # network and no token. Set to false with huggingface.token for the first download.
+      offline: true
+    # -- Gemini voice, also used as the fallback when the Phonon model cannot be loaded
+    geminiVoice: Kore
+
+  huggingface:
+    # -- Hugging Face token, only needed to download a gated model (tts.phonon.offline: false).
+    # Stored in the chart Secret as hf-token; with existingSecret, add an optional hf-token key.
     token: ""
 
   # -- Approximate location used to localize web searches (weather, news)
@@ -45,7 +65,7 @@ pipecat:
     timezone: Europe/Paris
 
   # -- Use an existing Secret instead of the keys above.
-  # Expected keys: anthropic-api-key, google-api-key, ha-token (optional)
+  # Expected keys: anthropic-api-key, google-api-key, ha-token (optional), hf-token (optional)
   existingSecret: ""
 
   # -- Extra environment variables

@@ -5,9 +5,9 @@ description: |
   speech-to-text and text-to-speech, Home Assistant and a memory over MCP, and web search.
   Clients (browser, Android, ESP32 satellites) connect over SmallWebRTC.
 type: application
-version: 0.1.1
+version: 0.1.2
 # renovate: image=ghcr.io/rexbut/pipecat
-appVersion: "0.1.1"
+appVersion: "0.1.2"
 maintainers:
   - name: rexbut
     email: remi.butet@evercraft.fr
@@ -19,11 +19,13 @@ keywords:
   - webrtc
 annotations:
   artifacthub.io/changes: |
-    - kind: fixed
-      description: Image 0.1.1 no longer ships the Daily transport, whose arm64 binary failed to load on Debian 12 (undefined symbol __arm_tpidr2_save)
+    - kind: added
+      description: Local text-to-speech with Gradium Phonon (pipecat.tts.provider phonon), read offline from the Hugging Face cache on the volume, with Gemini as fallback
+    - kind: changed
+      description: pipecat.google.ttsVoice moved to pipecat.tts.geminiVoice
   artifacthub.io/images: |
     - name: pipecat
-      image: ghcr.io/rexbut/pipecat:0.1.1
+      image: ghcr.io/rexbut/pipecat:0.1.2
   artifacthub.io/links: |
     - name: Pipecat
       url: https://github.com/pipecat-ai/pipecat
