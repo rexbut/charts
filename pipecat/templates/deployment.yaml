@@ -125,12 +125,22 @@ spec:
               value: {{ $p.tts.phonon.quant | quote }}
             - name: PHONON_THREADS
               value: {{ $p.tts.phonon.threads | quote }}
-            {{- if $p.tts.phonon.offline }}
+            {{- end }}
+            - name: STT_PROVIDER
+              value: {{ $p.stt.provider | quote }}
+            {{- if eq $p.stt.provider "parakeet" }}
+            - name: PARAKEET_MODEL
+              value: {{ $p.stt.parakeet.model | quote }}
+            - name: PARAKEET_QUANTIZATION
+              value: {{ $p.stt.parakeet.quantization | quote }}
+            - name: PARAKEET_THREADS
+              value: {{ $p.stt.parakeet.threads | quote }}
+            {{- end }}
+            {{- if and $p.huggingface.offline (or (eq $p.tts.provider "phonon") (eq $p.stt.provider "parakeet")) }}
             - name: HF_HUB_OFFLINE
               value: "1"
             {{- end }}
-            {{- end }}
-            # --- Hugging Face cache on the persistent volume (Phonon model, voices)
+            # --- Hugging Face cache on the persistent volume (Phonon and Parakeet models)
             - name: HF_HOME
               value: /data/huggingface
             {{- if or $p.huggingface.token $p.existingSecret }}

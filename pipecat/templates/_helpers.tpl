@@ -82,6 +82,9 @@ Validate the values and fail early with a clear message
 {{- if not (has .Values.pipecat.tts.provider (list "phonon" "gemini")) }}
 {{- fail (printf "pipecat.tts.provider must be phonon or gemini (got %q)" .Values.pipecat.tts.provider) }}
 {{- end }}
+{{- if not (has .Values.pipecat.stt.provider (list "parakeet" "gemini")) }}
+{{- fail (printf "pipecat.stt.provider must be parakeet or gemini (got %q)" .Values.pipecat.stt.provider) }}
+{{- end }}
 {{- if and .Values.runner.esp32 (not .Values.hostNetwork) }}
 {{- fail "runner.esp32 requires hostNetwork: true (the ESP32 SDP munging keeps only the node IP)" }}
 {{- end }}

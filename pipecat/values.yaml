@@ -46,15 +46,27 @@ pipecat:
       voice: Tiphaine
       quant: q8
       threads: 4
-      # -- Read the model only from the Hugging Face cache on the volume (/data/huggingface), with no
-      # network and no token. Set to false with huggingface.token for the first download.
-      offline: true
     # -- Gemini voice, also used as the fallback when the Phonon model cannot be loaded
     geminiVoice: Kore
 
+  # -- Speech-to-text
+  stt:
+    # -- parakeet (local NVIDIA Parakeet TDT 0.6B v3, CPU, ~640 MB) or gemini (cloud, streaming)
+    provider: gemini
+    parakeet:
+      # -- onnx-asr model name (istupakov/parakeet-tdt-0.6b-v3-onnx, CC BY 4.0, not gated)
+      model: nemo-parakeet-tdt-0.6b-v3
+      quantization: int8
+      threads: 4
+
+  # -- Local models (Phonon, Parakeet) are read from the Hugging Face cache on the volume
+  # (/data/huggingface). Gemini stays the fallback when a local model cannot be loaded.
   huggingface:
-    # -- Hugging Face token, only needed to download a gated model (tts.phonon.offline: false).
-    # Stored in the chart Secret as hf-token; with existingSecret, add an optional hf-token key.
+    # -- Read local models only from the cache, with no network and no token. Set to false (with a
+    # token for gated models such as Phonon) to let the pod download them on first start.
+    offline: true
+    # -- Hugging Face token, only needed to download a gated model. Stored in the chart Secret as
+    # hf-token; with existingSecret, add an optional hf-token key.
     token: ""
 
   # -- Approximate location used to localize web searches (weather, news)
@@ -193,13 +205,13 @@ ingress:
   #    hosts:
   #      - pipecat.local
 
-# ~500Mi with an active session (Python, ONNX VAD and turn models, Node memory server)
+# ~500Mi with Gemini for speech; ~1.3Gi with both local models (Phonon + Parakeet) loaded
 resources:
   requests:
     cpu: 250m
-    memory: 512Mi
+    memory: 1Gi
   limits:
-    memory: 1536Mi
+    memory: 3Gi
 
 # -- Startup probe: the first start loads the VAD and turn detection models
 startupProbe:

@@ -2,6 +2,8 @@
 pipecat:
   tts:
     provider: phonon
+  stt:
+    provider: parakeet
   anthropic:
     apiKey: ci-test-anthropic-key
   google:
