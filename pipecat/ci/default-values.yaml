@@ -1,0 +1,35 @@
+# Values used by chart-testing (ct lint). Test keys only, never use them in production.
+pipecat:
+  anthropic:
+    apiKey: ci-test-anthropic-key
+  google:
+    apiKey: ci-test-google-key
+  homeAssistant:
+    mcpUrl: https://homeassistant.example.com/api/mcp
+    token: ci-test-ha-token
+  webSearch:
+    city: Lyon
+runner:
+  esp32: true
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - host: pipecat.example.com
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+mcp:
+  servers:
+    microsoft-learn:
+      transport: http
+      url: https://learn.microsoft.com/api/mcp
+      timeout: 3
+      instructions: Pour la documentation Microsoft, utilise Microsoft Learn.
+    github:
+      url: https://api.githubcopilot.com/mcp/
+      headers:
+        Authorization: Bearer ${GITHUB_TOKEN}
+      tools: [search_issues]
+  secretEnv:
+    GITHUB_TOKEN: ci-test-github-token

@@ -1,0 +1,29 @@
+apiVersion: v2
+name: pipecat
+description: |
+  Home voice assistant built with Pipecat: Claude (Anthropic) as the brain, Gemini for
+  speech-to-text and text-to-speech, Home Assistant and a memory over MCP, and web search.
+  Clients (browser, Android, ESP32 satellites) connect over SmallWebRTC.
+type: application
+version: 0.1.0
+# renovate: image=ghcr.io/rexbut/pipecat
+appVersion: "0.1.0"
+maintainers:
+  - name: rexbut
+    email: remi.butet@evercraft.fr
+keywords:
+  - pipecat
+  - voice-assistant
+  - claude
+  - home-assistant
+  - webrtc
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: First version of the chart
+  artifacthub.io/images: |
+    - name: pipecat
+      image: ghcr.io/rexbut/pipecat:0.1.0
+  artifacthub.io/links: |
+    - name: Pipecat
+      url: https://github.com/pipecat-ai/pipecat

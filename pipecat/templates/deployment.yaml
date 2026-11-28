@@ -1,0 +1,209 @@
+{{- include "pipecat.validate" . }}
+{{- $secretName := include "pipecat.secretName" . }}
+{{- $p := .Values.pipecat }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "pipecat.fullname" . }}
+  labels:
+    {{- include "pipecat.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    {{- toYaml .Values.strategy | nindent 4 }}
+  selector:
+    matchLabels:
+      {{- include "pipecat.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        # Environment variables are only read at start: restart when MCP secrets change.
+        # The MCP ConfigMap is not here on purpose: it is re-read at each conversation.
+        checksum/mcp-secret: {{ include (print $.Template.BasePath "/secret-mcp.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "pipecat.selectorLabels" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "pipecat.serviceAccountName" . }}
+      hostNetwork: {{ .Values.hostNetwork }}
+      dnsPolicy: {{ .Values.dnsPolicy }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+        - name: data
+          {{- if not .Values.persistence.enabled }}
+          emptyDir: {}
+          {{- else }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (include "pipecat.fullname" .) }}
+          {{- end }}
+        # Mounted as a directory (no subPath) so ConfigMap updates reach the pod
+        - name: mcp-config
+          configMap:
+            name: {{ include "pipecat.fullname" . }}-mcp
+        {{- with .Values.persistence.additionalVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      containers:
+        - name: {{ .Chart.Name }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            {{- if .Values.hostNetwork }}
+            # Listen on the node IP, which is also the address offered to WebRTC clients
+            - --host
+            - $(HOST_IP)
+            {{- else }}
+            - --host
+            - 0.0.0.0
+            {{- end }}
+            - --port
+            - {{ .Values.runner.port | quote }}
+            {{- with .Values.runner.transport }}
+            - --transport
+            - {{ . | quote }}
+            {{- end }}
+            {{- if .Values.runner.esp32 }}
+            - --esp32
+            {{- end }}
+            {{- range .Values.runner.extraArgs }}
+            - {{ . | quote }}
+            {{- end }}
+          env:
+            - name: HOST_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.hostIP
+            # --- API keys
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secretName }}
+                  key: anthropic-api-key
+            - name: GOOGLE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secretName }}
+                  key: google-api-key
+            {{- if $p.homeAssistant.mcpUrl }}
+            # --- Home Assistant MCP server
+            - name: HA_MCP_URL
+              value: {{ $p.homeAssistant.mcpUrl | quote }}
+            - name: HA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $secretName }}
+                  key: ha-token
+                  optional: {{ not (empty $p.existingSecret) }}
+            {{- end }}
+            # --- Models and voice
+            - name: ANTHROPIC_MODEL
+              value: {{ $p.anthropic.model | quote }}
+            - name: GEMINI_TTS_VOICE
+              value: {{ $p.google.ttsVoice | quote }}
+            # --- Web search location
+            {{- with $p.webSearch.city }}
+            - name: WEB_SEARCH_CITY
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $p.webSearch.region }}
+            - name: WEB_SEARCH_REGION
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $p.webSearch.country }}
+            - name: WEB_SEARCH_COUNTRY
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $p.webSearch.timezone }}
+            - name: WEB_SEARCH_TIMEZONE
+              value: {{ . | quote }}
+            {{- end }}
+            # --- MCP servers, and the memory graph on the persistent volume
+            - name: MCP_SERVERS_FILE
+              value: /app/config/mcp_servers.yaml
+            - name: MEMORY_FILE_PATH
+              value: /data/memory.jsonl
+            {{- with .Values.runner.iceServers }}
+            - name: PIPECAT_ICE_SERVERS
+              value: {{ toJson . | quote }}
+            {{- end }}
+            {{- with $p.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- if or .Values.mcp.secretEnv $p.envFrom }}
+          envFrom:
+            {{- if .Values.mcp.secretEnv }}
+            - secretRef:
+                name: {{ include "pipecat.fullname" . }}-mcp
+            {{- end }}
+            {{- with $p.envFrom }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- end }}
+          volumeMounts:
+            - mountPath: /data
+              name: data
+            - mountPath: /app/config
+              name: mcp-config
+              readOnly: true
+            {{- with .Values.persistence.additionalMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.runner.port }}
+              protocol: TCP
+          {{- if .Values.startupProbe.enabled }}
+          startupProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: {{ .Values.startupProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.startupProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.startupProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.startupProbe.failureThreshold }}
+          {{- end }}
+          {{- if .Values.livenessProbe.enabled }}
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: {{ .Values.livenessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.livenessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.livenessProbe.failureThreshold }}
+          {{- end }}
+          {{- if .Values.readinessProbe.enabled }}
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: {{ .Values.readinessProbe.initialDelaySeconds }}
+            periodSeconds: {{ .Values.readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.readinessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.readinessProbe.failureThreshold }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

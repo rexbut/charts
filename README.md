@@ -1,6 +1,6 @@
 # EverHome Helm Charts
 
-Collection of Helm charts for the EverHome project, including Home Assistant, Zigbee2MQTT, Network UPS Tools and FilaMan.
+Collection of Helm charts for the EverHome project, including Home Assistant, Zigbee2MQTT, Network UPS Tools, FilaMan and a Pipecat voice assistant.
 
 ## 📦 Available Charts
 
@@ -8,6 +8,7 @@ Collection of Helm charts for the EverHome project, including Home Assistant, Zi
 - **zigbee2mqtt** (v0.1.12) - Zigbee to MQTT bridge
 - **network-ups-tools** (v0.1.5) - Network UPS management
 - **filaman** (v0.2.1) - 3D printing filament management
+- **pipecat** (v0.1.0) - Voice assistant (Claude, Gemini, Home Assistant over MCP)
 
 ## 🚀 Installation
 
@@ -30,6 +31,9 @@ helm install filaman oci://ghcr.io/rexbut/charts/filaman --version 0.2.1 \
   --namespace filaman --create-namespace \
   --set filaman.secretKey=$(openssl rand -hex 32) \
   --set filaman.csrfSecretKey=$(openssl rand -hex 32)
+
+# Pipecat (API keys are required)
+helm install pipecat oci://ghcr.io/rexbut/charts/pipecat --version 0.1.0 \n  --namespace pipecat --create-namespace \n  --set pipecat.anthropic.apiKey=sk-ant-... \n  --set pipecat.google.apiKey=...
 ```
 
 #### Installation with custom values
@@ -98,6 +102,7 @@ helm uninstall homeassistant --namespace homeassistant
 helm uninstall zigbee2mqtt --namespace zigbee2mqtt
 helm uninstall network-ups-tools --namespace network-ups-tools
 helm uninstall filaman --namespace filaman
+helm uninstall pipecat --namespace pipecat
 ```
 
 ## 🛠️ Development
@@ -142,6 +147,7 @@ The workflow is triggered automatically on pushes to `main` or `master`.
 - [Zigbee2MQTT](./zigbee2mqtt/README.md)
 - [Network UPS Tools](./network-ups-tools/README.md)
 - [FilaMan](./filaman/README.md)
+- [Pipecat](./pipecat/README.md)
 
 ## 🔗 Useful Links
 
@@ -151,3 +157,4 @@ The workflow is triggered automatically on pushes to `main` or `master`.
 - [Zigbee2MQTT](https://www.zigbee2mqtt.io/)
 - [Network UPS Tools](https://networkupstools.org/)
 - [FilaMan](https://github.com/Fire-Devils/filaman-system)
+- [Pipecat](https://github.com/pipecat-ai/pipecat)

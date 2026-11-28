@@ -43,10 +43,11 @@ jobs:
           ls -al zigbee2mqtt || true
           ls -al teamspeak || true
           ls -al filaman || true
+          ls -al pipecat || true
 
       - name: Run chart-testing (lint)
         run: |
-          ct lint --charts homeassistant,network-ups-tools,zigbee2mqtt,teamspeak,filaman --chart-dirs . --debug
+          ct lint --charts homeassistant,network-ups-tools,zigbee2mqtt,teamspeak,filaman,pipecat --chart-dirs . --debug
 
   build-and-push:
     name: Build and Push Helm Charts
@@ -81,6 +82,7 @@ jobs:
           helm package -u -d dist/ network-ups-tools
           helm package -u -d dist/ teamspeak
           helm package -u -d dist/ filaman
+          helm package -u -d dist/ pipecat
 
       - name: List packaged charts
         run: ls -al dist/
@@ -108,6 +110,10 @@ jobs:
 
           # Push filaman
           CHART_FILE=$(ls dist/filaman-*.tgz | head -n 1)
+          helm push "$CHART_FILE" oci://ghcr.io/${REPO_OWNER}/charts
+
+          # Push pipecat
+          CHART_FILE=$(ls dist/pipecat-*.tgz | head -n 1)
           helm push "$CHART_FILE" oci://ghcr.io/${REPO_OWNER}/charts
 
       - name: Logout from registries
