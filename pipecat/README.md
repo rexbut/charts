@@ -36,7 +36,7 @@ La signalisation WebRTC (un simple POST HTTP) peut passer par Traefik, mais **l'
 
 ```bash
 helm install pipecat oci://ghcr.io/rexbut/charts/pipecat \
-  --version 0.1.0 \
+  --version 0.1.1 \
   --namespace pipecat --create-namespace \
   --set pipecat.anthropic.apiKey=sk-ant-... \
   --set pipecat.google.apiKey=... \
@@ -53,7 +53,7 @@ kubectl create secret generic pipecat-keys -n pipecat \
   --from-literal=google-api-key=... \
   --from-literal=ha-token=...
 
-helm install pipecat oci://ghcr.io/rexbut/charts/pipecat --version 0.1.0 \
+helm install pipecat oci://ghcr.io/rexbut/charts/pipecat --version 0.1.1 \
   --namespace pipecat --set pipecat.existingSecret=pipecat-keys
 ```
 
@@ -70,7 +70,7 @@ spec:
   source:
     repoURL: ghcr.io/rexbut/charts
     chart: pipecat
-    targetRevision: 0.1.0
+    targetRevision: 0.1.1
     helm:
       values: |-
         pipecat:

@@ -8,7 +8,7 @@ Collection of Helm charts for the EverHome project, including Home Assistant, Zi
 - **zigbee2mqtt** (v0.1.12) - Zigbee to MQTT bridge
 - **network-ups-tools** (v0.1.5) - Network UPS management
 - **filaman** (v0.2.1) - 3D printing filament management
-- **pipecat** (v0.1.0) - Voice assistant (Claude, Gemini, Home Assistant over MCP)
+- **pipecat** (v0.1.1) - Voice assistant (Claude, Gemini, Home Assistant over MCP)
 
 ## 🚀 Installation
 
@@ -33,7 +33,7 @@ helm install filaman oci://ghcr.io/rexbut/charts/filaman --version 0.2.1 \
   --set filaman.csrfSecretKey=$(openssl rand -hex 32)
 
 # Pipecat (API keys are required)
-helm install pipecat oci://ghcr.io/rexbut/charts/pipecat --version 0.1.0 \n  --namespace pipecat --create-namespace \n  --set pipecat.anthropic.apiKey=sk-ant-... \n  --set pipecat.google.apiKey=...
+helm install pipecat oci://ghcr.io/rexbut/charts/pipecat --version 0.1.1 \n  --namespace pipecat --create-namespace \n  --set pipecat.anthropic.apiKey=sk-ant-... \n  --set pipecat.google.apiKey=...
 ```
 
 #### Installation with custom values

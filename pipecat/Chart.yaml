@@ -5,9 +5,9 @@ description: |
   speech-to-text and text-to-speech, Home Assistant and a memory over MCP, and web search.
   Clients (browser, Android, ESP32 satellites) connect over SmallWebRTC.
 type: application
-version: 0.1.0
+version: 0.1.1
 # renovate: image=ghcr.io/rexbut/pipecat
-appVersion: "0.1.0"
+appVersion: "0.1.1"
 maintainers:
   - name: rexbut
     email: remi.butet@evercraft.fr
@@ -19,11 +19,11 @@ keywords:
   - webrtc
 annotations:
   artifacthub.io/changes: |
-    - kind: added
-      description: First version of the chart
+    - kind: fixed
+      description: Image 0.1.1 no longer ships the Daily transport, whose arm64 binary failed to load on Debian 12 (undefined symbol __arm_tpidr2_save)
   artifacthub.io/images: |
     - name: pipecat
-      image: ghcr.io/rexbut/pipecat:0.1.0
+      image: ghcr.io/rexbut/pipecat:0.1.1
   artifacthub.io/links: |
     - name: Pipecat
       url: https://github.com/pipecat-ai/pipecat
