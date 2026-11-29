@@ -51,7 +51,8 @@ pipecat:
 
   # -- Speech-to-text
   stt:
-    # -- parakeet (local NVIDIA Parakeet TDT 0.6B v3, CPU, ~640 MB) or gemini (cloud, streaming)
+    # -- parakeet (local NVIDIA Parakeet TDT 0.6B v3, CPU, ~640 MB) or gemini (Gemini 3.5 Transcribe Live,
+    # sent only the utterances the local VAD hears: billed per second of speech, not of connection)
     provider: gemini
     parakeet:
       # -- onnx-asr model name (istupakov/parakeet-tdt-0.6b-v3-onnx, CC BY 4.0, not gated)

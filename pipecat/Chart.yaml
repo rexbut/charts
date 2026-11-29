@@ -5,9 +5,9 @@ description: |
   speech-to-text and text-to-speech, Home Assistant and a memory over MCP, and web search.
   Clients (browser, Android, ESP32 satellites) connect over SmallWebRTC.
 type: application
-version: 0.1.3
+version: 0.1.4
 # renovate: image=ghcr.io/rexbut/pipecat
-appVersion: "0.1.3"
+appVersion: "0.1.4"
 maintainers:
   - name: rexbut
     email: remi.butet@evercraft.fr
