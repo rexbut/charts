@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "everhome-agent.fullname" . }}
+  labels:
+    {{- include "everhome-agent.labels" . | nindent 4 }}
+---
+# Watch pipecat's pods after a deployment (read only)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "everhome-agent.fullname" . }}
+  labels:
+    {{- include "everhome-agent.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "everhome-agent.fullname" . }}
+  labels:
+    {{- include "everhome-agent.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "everhome-agent.fullname" . }}
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "everhome-agent.fullname" . }}
+    namespace: {{ .Release.Namespace }}
+---
+# Point pipecat's Argo CD Application at a new image tag: that Application only
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "everhome-agent.fullname" . }}-deploy
+  namespace: {{ .Values.pipecat.argoNamespace }}
+  labels:
+    {{- include "everhome-agent.labels" . | nindent 4 }}
+rules:
+  - apiGroups: ["argoproj.io"]
+    resources: ["applications"]
+    resourceNames: [{{ .Values.pipecat.argoApplication | quote }}]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "everhome-agent.fullname" . }}-deploy
+  namespace: {{ .Values.pipecat.argoNamespace }}
+  labels:
+    {{- include "everhome-agent.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "everhome-agent.fullname" . }}-deploy
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "everhome-agent.fullname" . }}
+    namespace: {{ .Release.Namespace }}

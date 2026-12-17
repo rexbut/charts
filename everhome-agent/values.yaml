@@ -1,0 +1,52 @@
+# Default values for everhome-agent.
+# The agent runs next to pipecat, in its namespace: it reads the improvement requests on
+# pipecat's data volume, has Claude Code write them on a branch, checks them, pushes the
+# branch, and deploys a request only once the user approved it by voice.
+
+image:
+  repository: ghcr.io/rexbut/pipecat
+  pullPolicy: IfNotPresent
+  # -- Defaults to agent-<chart appVersion>
+  tag: ""
+
+nameOverride: ""
+fullnameOverride: ""
+
+# -- Seconds between two passes over the requests
+interval: 30
+
+pipecat:
+  # -- PVC of pipecat's data volume (improvements.json lives there). It is ReadWriteOnce:
+  # the agent must run on pipecat's node (nodeSelector)
+  dataClaim: pipecat
+  # -- Argo CD Application of pipecat, which the agent points at a new image tag
+  argoApplication: pipecat
+  argoNamespace: argocd
+
+git:
+  remote: git@github.com:rexbut/pipecat.git
+  authorName: EverHome agent
+  authorEmail: everhome-agent@users.noreply.github.com
+  # -- GitHub's SSH host key (from GitHub's docs: https://api.github.com/meta)
+  knownHosts: |
+    github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+
+secrets:
+  # -- Secret with the deploy key (write access on the repo), key "id_ed25519"
+  sshKey: everhome-agent-ssh
+  # -- Secret with the Claude Code token (`claude setup-token`), key "token"
+  claudeToken: everhome-agent-claude
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 256Mi
+  limits:
+    memory: 2Gi
+
+# -- Scratch space: the repo clone and the worktrees (rebuilt at each start)
+workSize: 2Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

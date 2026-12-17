@@ -1,0 +1,7 @@
+apiVersion: v2
+name: everhome-agent
+description: EverHome self-improvement agent - writes the improvements the voice bot is asked for, deploys them once approved by voice
+type: application
+version: 0.1.0
+# The pipecat version whose agent image (ghcr.io/rexbut/pipecat:agent-<version>) is used
+appVersion: "0.1.14"
