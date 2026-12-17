@@ -1,0 +1,60 @@
+# Default values for music-assistant.
+
+image:
+  repository: ghcr.io/music-assistant/server
+  pullPolicy: IfNotPresent
+  # -- Overrides the image tag whose default is the chart appVersion
+  tag: ""
+
+nameOverride: ""
+fullnameOverride: ""
+
+# -- Host networking: Music Assistant discovers players (mDNS, Squeezebox UDP
+# discovery) and serves its streams on the node's own address
+hostNetwork: true
+dnsPolicy: ClusterFirstWithHostNet
+
+# -- Ports Music Assistant listens on (on the node when hostNetwork is true)
+ports:
+  # -- Web interface and API
+  web: 8095
+  # -- Audio streams fetched by the players
+  stream: 8097
+  # -- Squeezebox (slimproto) players, TCP and UDP
+  slimproto: 3483
+
+extraEnv: []
+
+persistence:
+  enabled: true
+  # -- Use an existing PVC instead of creating one
+  existingClaim: ""
+  storageClass: ""
+  accessMode: ReadWriteOnce
+  # -- Library database, provider settings, artwork cache
+  size: 2Gi
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: music-assistant.local
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []

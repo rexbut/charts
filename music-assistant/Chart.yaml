@@ -1,0 +1,26 @@
+apiVersion: v2
+name: music-assistant
+description: |
+  Music Assistant: music library manager and streaming server (YouTube Music,
+  Spotify, local files...) that plays to network players, among them the
+  EverHome satellites through the Squeezebox (slimproto) protocol.
+type: application
+version: 0.1.0
+# renovate: image=ghcr.io/music-assistant/server
+appVersion: "2.11.0"
+icon: https://music-assistant.io/assets/icon.svg
+maintainers:
+  - name: rexbut
+    email: remi.butet@evercraft.fr
+keywords:
+  - music-assistant
+  - music
+  - squeezebox
+  - home-assistant
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: Initial release
+  artifacthub.io/images: |
+    - name: server
+      image: ghcr.io/music-assistant/server
