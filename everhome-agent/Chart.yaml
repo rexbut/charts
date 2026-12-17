@@ -1,7 +1,24 @@
 apiVersion: v2
 name: everhome-agent
-description: EverHome self-improvement agent - writes the improvements the voice bot is asked for, deploys them once approved by voice
+description: |
+  EverHome self-improvement agent: writes the improvements the voice bot is
+  asked for (Claude Code, on a branch), checks them, and deploys one only once
+  the user approved it by voice, with automatic rollback.
 type: application
 version: 0.1.0
 # The pipecat version whose agent image (ghcr.io/rexbut/pipecat:agent-<version>) is used
 appVersion: "0.1.14"
+maintainers:
+  - name: rexbut
+    email: remi.butet@evercraft.fr
+keywords:
+  - everhome
+  - pipecat
+  - claude-code
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: Initial release
+  artifacthub.io/images: |
+    - name: agent
+      image: ghcr.io/rexbut/pipecat
