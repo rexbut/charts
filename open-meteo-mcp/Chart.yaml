@@ -1,0 +1,24 @@
+apiVersion: v2
+name: open-meteo-mcp
+description: |
+  Open-Meteo MCP server (github.com/cmer81/open-meteo-mcp): weather forecasts from the
+  public Open-Meteo APIs, Météo-France AROME/ARPEGE models included, for the EverHome
+  voice bot. Internal only (ClusterIP, no ingress).
+type: application
+version: 0.1.0
+# Upstream release; the image is built from its reviewed commit by images.yaml
+appVersion: "2.5.8"
+maintainers:
+  - name: rexbut
+    email: remi.butet@evercraft.fr
+keywords:
+  - mcp
+  - weather
+  - open-meteo
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: Initial release
+  artifacthub.io/images: |
+    - name: open-meteo-mcp
+      image: ghcr.io/rexbut/open-meteo-mcp

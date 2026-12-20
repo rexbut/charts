@@ -1,0 +1,24 @@
+image:
+  repository: ghcr.io/rexbut/open-meteo-mcp
+  # default: the chart appVersion
+  tag: ""
+  pullPolicy: IfNotPresent
+
+service:
+  port: 3000
+
+# Requests per minute and per client IP (the upstream default is 60)
+rateLimitRpm: 120
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+nameOverride: ""
+fullnameOverride: ""
