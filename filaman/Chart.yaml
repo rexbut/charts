@@ -4,9 +4,9 @@ description: |
   FilaMan is a self-hosted filament management system for 3D printing:
   spools, materials, printers and stock, with optional printer integrations.
 type: application
-version: 0.2.1
+version: 0.3.0
 # renovate: image=ghcr.io/fire-devils/filaman-system
-appVersion: "v2.9.1"
+appVersion: "v3.17.1"
 maintainers:
   - name: rexbut
     email: remi.butet@evercraft.fr
@@ -18,11 +18,11 @@ keywords:
   - inventory
 annotations:
   artifacthub.io/changes: |
-    - kind: fixed
-      description: Raise default memory (request 512Mi, limit 1536Mi) to avoid worker OOM kills during imports
+    - kind: changed
+      description: Update FilaMan to v3.17.1
   artifacthub.io/images: |
     - name: filaman-system
-      image: ghcr.io/fire-devils/filaman-system:v2.9.1
+      image: ghcr.io/fire-devils/filaman-system:v3.17.1
   artifacthub.io/links: |
     - name: FilaMan source repo
       url: https://github.com/Fire-Devils/filaman-system

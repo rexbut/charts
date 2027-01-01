@@ -5,9 +5,9 @@ description: |
   asked for (Claude Code, on a branch), checks them, and deploys one only once
   the user approved it by voice, with automatic rollback.
 type: application
-version: 0.1.0
+version: 0.1.1
 # The pipecat version whose agent image (ghcr.io/rexbut/pipecat:agent-<version>) is used
-appVersion: "0.1.14"
+appVersion: "0.1.38"
 maintainers:
   - name: rexbut
     email: remi.butet@evercraft.fr
@@ -17,8 +17,8 @@ keywords:
   - claude-code
 annotations:
   artifacthub.io/changes: |
-    - kind: added
-      description: Initial release
+    - kind: changed
+      description: Use the agent image of pipecat 0.1.38
   artifacthub.io/images: |
     - name: agent
       image: ghcr.io/rexbut/pipecat

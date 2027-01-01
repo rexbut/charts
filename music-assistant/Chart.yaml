@@ -5,9 +5,9 @@ description: |
   Spotify, local files...) that plays to network players, among them the
   EverHome satellites through the Squeezebox (slimproto) protocol.
 type: application
-version: 0.1.0
+version: 0.1.1
 # renovate: image=ghcr.io/music-assistant/server
-appVersion: "2.11.0"
+appVersion: "2.11.3"
 icon: https://music-assistant.io/assets/icon.svg
 maintainers:
   - name: rexbut
@@ -19,8 +19,8 @@ keywords:
   - home-assistant
 annotations:
   artifacthub.io/changes: |
-    - kind: added
-      description: Initial release
+    - kind: changed
+      description: Update Music Assistant to 2.11.3
   artifacthub.io/images: |
     - name: server
       image: ghcr.io/music-assistant/server
