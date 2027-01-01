@@ -1,0 +1,27 @@
+apiVersion: v2
+name: trivy
+description: |
+  Trivy server and a daily CronJob that builds the SBOM of every image running
+  in the cluster and uploads it to Dependency-Track.
+type: application
+version: 0.1.0
+# renovate: image=docker.io/aquasec/trivy
+appVersion: "0.77.0"
+maintainers:
+  - name: rexbut
+    email: remi.butet@evercraft.fr
+keywords:
+  - trivy
+  - sbom
+  - vulnerability
+  - dependency-track
+annotations:
+  artifacthub.io/changes: |
+    - kind: added
+      description: Trivy server and daily scan of the cluster images to Dependency-Track
+  artifacthub.io/images: |
+    - name: trivy
+      image: docker.io/aquasec/trivy:0.77.0
+  artifacthub.io/links: |
+    - name: Trivy source repo
+      url: https://github.com/aquasecurity/trivy

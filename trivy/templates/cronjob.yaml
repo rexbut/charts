@@ -1,0 +1,128 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "trivy.fullname" . }}-scan
+  labels:
+    {{- include "trivy.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.scan.schedule | quote }}
+  timeZone: {{ .Values.scan.timeZone }}
+  suspend: {{ .Values.scan.suspend }}
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: {{ .Values.scan.activeDeadlineSeconds }}
+      template:
+        metadata:
+          labels:
+            {{- include "trivy.selectorLabels" . | nindent 12 }}
+            app.kubernetes.io/component: scan
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ include "trivy.fullname" . }}-scan
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            fsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          initContainers:
+            # Trivy is a static binary: run it next to Python instead of maintaining an image
+            - name: trivy
+              image: {{ include "trivy.image" . }}
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              command: ["cp", "/usr/local/bin/trivy", "/tools/trivy"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: tools
+                  mountPath: /tools
+          containers:
+            - name: scan
+              image: {{ .Values.scan.image.repository }}:{{ .Values.scan.image.tag }}
+              imagePullPolicy: {{ .Values.scan.image.pullPolicy }}
+              command: ["python", "/scripts/scan.py"]
+              env:
+                - name: DT_URL
+                  value: {{ .Values.dependencyTrack.url | quote }}
+                - name: DT_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "trivy.secretName" . }}
+                      key: api-key
+                - name: DT_TAG
+                  value: {{ .Values.dependencyTrack.tag | lower | quote }}
+                - name: DEACTIVATE_MISSING
+                  value: {{ .Values.dependencyTrack.deactivateMissing | quote }}
+                - name: PLATFORM
+                  value: {{ .Values.scan.platform }}
+                - name: IMAGE_TIMEOUT
+                  value: {{ .Values.scan.imageTimeout }}
+                - name: EXCLUDE_IMAGES
+                  value: {{ .Values.scan.excludeImages | toJson | quote }}
+                - name: TRIVY_CACHE_DIR
+                  value: /cache
+                {{- if .Values.scan.registrySecret }}
+                - name: DOCKER_CONFIG
+                  value: /docker
+                {{- end }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                {{- toYaml .Values.scan.resources | nindent 16 }}
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                - name: tools
+                  mountPath: /tools
+                - name: cache
+                  mountPath: /cache
+                - name: tmp
+                  mountPath: /tmp
+                {{- if .Values.scan.registrySecret }}
+                - name: docker
+                  mountPath: /docker
+                  readOnly: true
+                {{- end }}
+          volumes:
+            - name: scripts
+              configMap:
+                name: {{ include "trivy.fullname" . }}-scan
+            - name: tools
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
+            - name: cache
+              persistentVolumeClaim:
+                claimName: {{ include "trivy.fullname" . }}-scan-cache
+            {{- with .Values.scan.registrySecret }}
+            - name: docker
+              secret:
+                secretName: {{ . }}
+                items:
+                  - key: .dockerconfigjson
+                    path: config.json
+            {{- end }}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

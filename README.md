@@ -9,6 +9,7 @@ Collection of Helm charts for the EverHome project, including Home Assistant, Zi
 - **network-ups-tools** (v0.1.5) - Network UPS management
 - **filaman** (v0.2.1) - 3D printing filament management
 - **pipecat** (v0.1.1) - Voice assistant (Claude, Gemini, Home Assistant over MCP)
+- **trivy** (v0.1.0) - Trivy server and daily scan of the cluster images to Dependency-Track
 
 ## 🚀 Installation
 

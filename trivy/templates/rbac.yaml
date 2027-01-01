@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "trivy.fullname" . }}-scan
+  labels:
+    {{- include "trivy.labels" . | nindent 4 }}
+---
+# List the images in use, in all namespaces (read only)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: {{ include "trivy.fullname" . }}-scan
+  labels:
+    {{- include "trivy.labels" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+  - apiGroups: ["batch"]
+    resources: ["cronjobs"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: {{ include "trivy.fullname" . }}-scan
+  labels:
+    {{- include "trivy.labels" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: {{ include "trivy.fullname" . }}-scan
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "trivy.fullname" . }}-scan
+    namespace: {{ .Release.Namespace }}

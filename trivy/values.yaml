@@ -1,0 +1,80 @@
+# Default values for trivy.
+
+image:
+  repository: docker.io/aquasec/trivy
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: ""
+
+nameOverride: ""
+fullnameOverride: ""
+
+# -- Existing Secret, recommended. Keys: api-key (Dependency-Track API key),
+# trivy-token (optional, token that clients of the Trivy server must send)
+existingSecret: ""
+
+# -- Trivy server: finds the vulnerabilities (OS packages included) on behalf of Dependency-Track
+server:
+  # -- Used only when existingSecret is empty. Empty = no authentication
+  token: ""
+  service:
+    port: 4954
+  # -- Vulnerability database, downloaded again when lost
+  persistence:
+    storageClass: ""
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+# -- CronJob: lists the images of all pods and CronJobs, builds their SBOM, uploads them
+scan:
+  schedule: "0 4 * * *"
+  timeZone: Europe/Paris
+  suspend: false
+  # -- Platform of the nodes: selects the variant of multi-arch images
+  platform: linux/arm64
+  # -- Python regular expressions; matching images are not scanned
+  excludeImages: []
+  #   - ^harbor\.example\.com/
+  # -- Time allowed for one image
+  imageTimeout: 15m
+  # -- Time allowed for the whole run (seconds)
+  activeDeadlineSeconds: 14400
+  # -- Runs the scan script (standard library only)
+  image:
+    repository: docker.io/library/python
+    tag: 3.14-alpine
+    pullPolicy: IfNotPresent
+  # -- Secret of type kubernetes.io/dockerconfigjson, to read private registries
+  registrySecret: ""
+  # -- Layers already analysed and Java index: only new images are downloaded
+  persistence:
+    storageClass: ""
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      memory: 2Gi
+
+dependencyTrack:
+  # -- URL of the API server, without /api
+  url: http://dependency-track-api-server.dependency-track.svc.cluster.local:8080
+  # -- Used only when existingSecret is empty. Permissions: BOM_UPLOAD, PROJECT_CREATION_UPLOAD,
+  # VIEW_PORTFOLIO, PORTFOLIO_MANAGEMENT_UPDATE
+  apiKey: ""
+  # -- Tag of the projects managed by the scan
+  tag: everhome-cluster
+  # -- Deactivate the projects with this tag whose image no longer runs in the cluster
+  deactivateMissing: true
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}

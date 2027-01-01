@@ -45,10 +45,11 @@ jobs:
           ls -al filaman || true
           ls -al pipecat || true
           ls -al open-meteo-mcp || true
+          ls -al trivy || true
 
       - name: Run chart-testing (lint)
         run: |
-          ct lint --charts homeassistant,network-ups-tools,zigbee2mqtt,teamspeak,filaman,pipecat,music-assistant,everhome-agent,open-meteo-mcp --chart-dirs . --debug
+          ct lint --charts homeassistant,network-ups-tools,zigbee2mqtt,teamspeak,filaman,pipecat,music-assistant,everhome-agent,open-meteo-mcp,trivy --chart-dirs . --debug
 
   build-and-push:
     name: Build and Push Helm Charts
@@ -87,6 +88,7 @@ jobs:
           helm package -u -d dist/ music-assistant
           helm package -u -d dist/ everhome-agent
           helm package -u -d dist/ open-meteo-mcp
+          helm package -u -d dist/ trivy
 
       - name: List packaged charts
         run: ls -al dist/
@@ -130,6 +132,10 @@ jobs:
 
           # Push open-meteo-mcp
           CHART_FILE=$(ls dist/open-meteo-mcp-*.tgz | head -n 1)
+          helm push "$CHART_FILE" oci://ghcr.io/${REPO_OWNER}/charts
+
+          # Push trivy
+          CHART_FILE=$(ls dist/trivy-*.tgz | head -n 1)
           helm push "$CHART_FILE" oci://ghcr.io/${REPO_OWNER}/charts
 
       - name: Logout from registries
