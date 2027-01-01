@@ -15,6 +15,7 @@ K8S_URL = os.environ.get("K8S_URL", "https://kubernetes.default.svc")
 DT_URL = os.environ["DT_URL"].rstrip("/")
 DT_API_KEY = os.environ["DT_API_KEY"]
 DT_TAG = os.environ["DT_TAG"]
+NAMESPACE_TAG_PREFIX = os.environ.get("NAMESPACE_TAG_PREFIX", "")
 DEACTIVATE_MISSING = os.environ.get("DEACTIVATE_MISSING") == "true"
 PLATFORM = os.environ["PLATFORM"]
 IMAGE_TIMEOUT = os.environ["IMAGE_TIMEOUT"]
@@ -58,22 +59,23 @@ def split_image(image):
 
 
 def cluster_images():
-    """{(project name, version): reference to scan}"""
+    """{(project name, version): (reference to scan, namespaces using it)}"""
     images = {}
 
-    def add(image, digest=""):
+    def add(namespace, image, digest=""):
         repository, version, pinned = split_image(image)
         if any(p.search(f"{repository}:{version}") for p in EXCLUDE):
             return
         digest = digest or pinned
         reference = f"{repository}@{digest}" if digest else f"{repository}:{version}"
-        images[(repository, version)] = reference
+        _, namespaces = images.get((repository, version), ("", set()))
+        images[(repository, version)] = (reference, namespaces | {namespace})
 
     # CronJobs first: the digest known from a pod, when there is one, wins over their tag
     for cronjob in k8s_list("/apis/batch/v1/cronjobs"):
         spec = cronjob["spec"]["jobTemplate"]["spec"]["template"]["spec"]
         for container in spec["containers"] + spec.get("initContainers", []):
-            add(container["image"])
+            add(cronjob["metadata"]["namespace"], container["image"])
 
     # Oldest pods first: when a tag moved, the most recent digest wins
     pods = k8s_list("/api/v1/pods")
@@ -87,7 +89,7 @@ def cluster_images():
                 digests[container["name"]] = digest
         spec = pod["spec"]
         for container in spec["containers"] + spec.get("initContainers", []):
-            add(container["image"], digests.get(container["name"], ""))
+            add(pod["metadata"]["namespace"], container["image"], digests.get(container["name"], ""))
     return images
 
 
@@ -115,9 +117,9 @@ def dt_request(method, path, body=None, content_type="application/json"):
         raise RuntimeError(f"{method} {path}: HTTP {e.code} {detail}") from None
 
 
-def upload_sbom(name, version):
+def upload_sbom(name, version, tags):
     fields = {
-        "projectName": name, "projectVersion": version, "projectTags": DT_TAG,
+        "projectName": name, "projectVersion": version, "projectTags": ",".join(sorted(tags)),
         "autoCreate": "true", "isLatest": "true", "isActive": "true",
     }
     boundary = uuid.uuid4().hex
@@ -134,21 +136,37 @@ def upload_sbom(name, version):
     dt_request("POST", "/v1/bom", body, f"multipart/form-data; boundary={boundary}")
 
 
-def deactivate_missing(images):
+def managed_projects():
+    """{(name, version): project} for the projects with our tag, inactive ones included."""
     tag = urllib.parse.quote(DT_TAG, safe="")
-    projects, page = {}, 1
+    projects, seen, page = {}, set(), 1
     while True:
-        query = f"excludeInactive=true&pageSize=100&pageNumber={page}"
-        batch = dt_request("GET", f"/v1/project/tag/{tag}?{query}")
-        new = {p["uuid"]: p for p in batch if p["uuid"] not in projects}
+        batch = dt_request("GET", f"/v1/project/tag/{tag}?pageSize=100&pageNumber={page}")
+        new = [p for p in batch if p["uuid"] not in seen]
         if not new:
-            break
-        projects.update(new)
+            return projects
+        for project in new:
+            seen.add(project["uuid"])
+            projects[(project["name"], project.get("version"))] = project
         page += 1
-    for project in projects.values():
-        if (project["name"], project.get("version")) not in images:
+
+
+def project_tags(namespaces, project):
+    """An upload replaces the tags of the project: send back those added by hand."""
+    tags = {DT_TAG}
+    if NAMESPACE_TAG_PREFIX:
+        tags |= {f"{NAMESPACE_TAG_PREFIX}{namespace}" for namespace in namespaces}
+    for tag in (project or {}).get("tags") or []:
+        if not (NAMESPACE_TAG_PREFIX and tag["name"].startswith(NAMESPACE_TAG_PREFIX)):
+            tags.add(tag["name"])
+    return tags
+
+
+def deactivate_missing(images, projects):
+    for (name, version), project in projects.items():
+        if project.get("active", True) and (name, version) not in images:
             dt_request("PATCH", f"/v1/project/{project['uuid']}", b'{"active": false}')
-            log(f"deactivated {project['name']}:{project.get('version')}, no longer in the cluster")
+            log(f"deactivated {name}:{version}, no longer in the cluster")
 
 
 def main():
@@ -156,18 +174,19 @@ def main():
     if not images:
         sys.exit("no image found in the cluster")
     log(f"{len(images)} images to scan")
+    projects = managed_projects()
     failed = []
-    for index, ((name, version), reference) in enumerate(sorted(images.items()), 1):
+    for index, ((name, version), (reference, namespaces)) in enumerate(sorted(images.items()), 1):
         label = f"[{index}/{len(images)}] {name}:{version}"
         try:
             build_sbom(reference)
-            upload_sbom(name, version)
+            upload_sbom(name, version, project_tags(namespaces, projects.get((name, version))))
             log(f"{label} uploaded")
         except Exception as e:  # one broken image must not stop the others
             failed.append(f"{name}:{version}")
             log(f"{label} FAILED: {e}")
     if DEACTIVATE_MISSING:
-        deactivate_missing(images)
+        deactivate_missing(images, projects)
     if failed:
         sys.exit(f"{len(failed)} images failed: {', '.join(failed)}")
 

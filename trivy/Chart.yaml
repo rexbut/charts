@@ -4,7 +4,7 @@ description: |
   Trivy server and a daily CronJob that builds the SBOM of every image running
   in the cluster and uploads it to Dependency-Track.
 type: application
-version: 0.1.0
+version: 0.2.0
 # renovate: image=docker.io/aquasec/trivy
 appVersion: "0.77.0"
 maintainers:
@@ -18,7 +18,9 @@ keywords:
 annotations:
   artifacthub.io/changes: |
     - kind: added
-      description: Trivy server and daily scan of the cluster images to Dependency-Track
+      description: One Dependency-Track tag per namespace using the image (ns:<namespace>)
+    - kind: fixed
+      description: Keep the project tags added by hand in Dependency-Track
   artifacthub.io/images: |
     - name: trivy
       image: docker.io/aquasec/trivy:0.77.0

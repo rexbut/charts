@@ -60,6 +60,8 @@ spec:
                       key: api-key
                 - name: DT_TAG
                   value: {{ .Values.dependencyTrack.tag | lower | quote }}
+                - name: NAMESPACE_TAG_PREFIX
+                  value: {{ .Values.dependencyTrack.namespaceTagPrefix | lower | quote }}
                 - name: DEACTIVATE_MISSING
                   value: {{ .Values.dependencyTrack.deactivateMissing | quote }}
                 - name: PLATFORM

@@ -5,6 +5,7 @@ Trivy server and daily scan of the cluster images to [Dependency-Track](https://
 - **`trivy-scan` CronJob** (04:00): lists the images of all pods and CronJobs, builds the SBOM of each
   one (from the digest that really runs) and uploads it to Dependency-Track, one project per image
   (`name` = repository, `version` = tag). Projects whose image left the cluster are deactivated.
+  Tags: `everhome-cluster`, and `ns:<namespace>` for each namespace using the image.
 - **`trivy` server**: vulnerability database queried by Dependency-Track, OS packages included.
 
 Dependency-Track itself is installed with its

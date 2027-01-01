@@ -70,6 +70,8 @@ dependencyTrack:
   apiKey: ""
   # -- Tag of the projects managed by the scan
   tag: everhome-cluster
+  # -- One tag per namespace using the image (e.g. ns:homeassistant). Empty = no namespace tags
+  namespaceTagPrefix: "ns:"
   # -- Deactivate the projects with this tag whose image no longer runs in the cluster
   deactivateMissing: true
 
